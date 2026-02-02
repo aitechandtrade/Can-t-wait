@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thinking of You | A & Z</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #020617; /* Deep Night Blue */
+            color: #e2e8f0;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .handwriting {
+            font-family: 'Dancing Script', cursive;
+        }
+        
+        /* Stars Background */
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.5;
+            animation: twinkle var(--duration) infinite ease-in-out;
+        }
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.5); }
+        }
+
+        /* Heartbeat Animation */
+        .heart-container {
+            cursor: pointer;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .heart-container:active {
+            transform: scale(0.9);
+        }
+        
+        @keyframes pulse-slow {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        @keyframes pulse-fast {
+            0% { transform: scale(1); }
+            15% { transform: scale(1.25); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.25); }
+            100% { transform: scale(1); }
+        }
+        
+        .beating-slow { animation: pulse-slow 2s infinite ease-in-out; }
+        .beating-fast { animation: pulse-fast 0.8s infinite ease-in-out; }
+
+        /* Typewriter Cursor */
+        .cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1em;
+            background-color: #cbd5e1;
+            margin-left: 2px;
+            animation: blink 1s infinite;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 40px rgba(0,0,0,0.5);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="stars-container" class="absolute inset-0 z-0 overflow-hidden pointer-events-none"></div>
+
+    <div class="glass-card relative z-10 p-8 md:p-12 rounded-2xl max-w-md w-full mx-6 text-center">
+        
+        <div class="flex justify-center items-center gap-2 mb-8 opacity-60">
+            <div class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></div>
+            <span class="text-xs tracking-[0.2em] uppercase">Thinking of you right now</span>
+        </div>
+
+        <div class="heart-container mb-10 relative inline-block" onclick="speedUpHeart()">
+            <div id="heart-emoji" class="text-8xl md:text-9xl filter drop-shadow-[0_0_15px_rgba(225,29,72,0.5)] beating-slow">❤️</div>
+            <p id="heart-text" class="absolute -bottom-8 left-1/2 -translate-x-1/2 text-xs text-gray-500 whitespace-nowrap opacity-0 transition-opacity duration-500">Tap to see what you do to me</p>
+        </div>
+
+        <div class="h-32 flex items-center justify-center">
+            <p id="typewriter" class="text-lg md:text-xl font-light leading-relaxed min-h-[3em]">
+                </p>
+            <span class="cursor"></span>
+        </div>
+
+        <div class="mt-8 pt-6 border-t border-white/10">
+            <p class="text-xs text-gray-500">Abu Dhabi 🌙 Karachi</p>
+        </div>
+    </div>
+
+    <script>
+        // Create Stars Background
+        const starsContainer = document.getElementById('stars-container');
+        for(let i=0; i<100; i++) {
+            const star = document.createElement('div');
+            star.classList.add('star');
+            const xy = Math.random() * 100;
+            const duration = Math.random() * 3 + 2;
+            const size = Math.random() * 2 + 1;
+            
+            star.style.left = `${Math.random() * 100}%`;
+            star.style.top = `${Math.random() * 100}%`;
+            star.style.width = `${size}px`;
+            star.style.height = `${size}px`;
+            star.style.setProperty('--duration', `${duration}s`);
+            
+            starsContainer.appendChild(star);
+        }
+
+        // Interaction Logic
+        let isFast = false;
+        function speedUpHeart() {
+            if(isFast) return;
+            isFast = true;
+            
+            const heart = document.getElementById('heart-emoji');
+            const text = document.getElementById('heart-text');
+            
+            // Change animation
+            heart.classList.remove('beating-slow');
+            heart.classList.add('beating-fast');
+            
+            // Feedback text
+            text.innerText = "You make my heart race...";
+            text.style.opacity = 1;
+
+            // Trigger typewriter after interaction
+            setTimeout(() => {
+                startTyping();
+            }, 1000);
+        }
+
+        // Show "Tap me" hint after a few seconds
+        setTimeout(() => {
+            if(!isFast) document.getElementById('heart-text').style.opacity = 1;
+        }, 2000);
+
+        // Typewriter Logic
+        const messages = [
+            "Hey Zoya...",
+            "It's not Valentine's Day yet.",
+            "But I was sitting here in Abu Dhabi,",
+            "And I realized I couldn't wait.",
+            "I just wanted to say...",
+            "I love you.",
+            "Wait for the 14th. 😉"
+        ];
+
+        let msgIndex = 0;
+        let charIndex = 0;
+        const typeTarget = document.getElementById('typewriter');
+        
+        function startTyping() {
+            if (msgIndex < messages.length) {
+                if (charIndex < messages[msgIndex].length) {
+                    typeTarget.innerHTML += messages[msgIndex].charAt(charIndex);
+                    charIndex++;
+                    setTimeout(startTyping, 50); // Typing speed
+                } else {
+                    // Message complete
+                    setTimeout(eraseText, 1500); // Wait before erasing
+                }
+            } else {
+                // Final state
+                typeTarget.innerHTML = "<span class='text-rose-400 handwriting text-3xl'>See you soon.</span>";
+                document.querySelector('.cursor').style.display = 'none';
+            }
+        }
+
+        function eraseText() {
+            if (msgIndex === messages.length - 1) {
+                // Don't erase the last "Wait for the 14th" immediately if you want it to stay, 
+                // but here we move to the final "See you soon" state
+                msgIndex++;
+                startTyping(); 
+                return;
+            }
+
+            if (charIndex > 0) {
+                typeTarget.innerHTML = messages[msgIndex].substring(0, charIndex - 1);
+                charIndex--;
+                setTimeout(eraseText, 30); // Erasing speed
+            } else {
+                msgIndex++;
+                setTimeout(startTyping, 500);
+            }
+        }
+    </script>
+</body>
+</html>
